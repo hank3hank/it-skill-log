@@ -1,12 +1,13 @@
 # IT Skill Log
 
-IT Skill Log is a small local-first React app for tracking IT learning, troubleshooting notes, work wins, and resume-ready evidence over time.
+IT Skill Log is a small local-first React app for tracking IT learning, troubleshooting notes, work wins, and resume-ready evidence over time. It helps generate concise, professional resume bullet points from real IT support, security, and systems administration work notes.
 
 ## Tech
 
 - React
 - TypeScript
 - Vite
+- Tailwind CSS
 - localStorage persistence
 
 ## Getting Started
