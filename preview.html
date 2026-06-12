@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IT Skill Log Preview</title>
+    <style>
+      :root {
+        color: #17202a;
+        background: #f5f7fa;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; min-height: 100vh; }
+      button, input, select, textarea { font: inherit; }
+      button { cursor: pointer; }
+
+      .app-shell { width: min(1440px, 100%); margin: 0 auto; padding: 28px; }
+      .app-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+      h1 { margin: 4px 0 0; color: #111827; font-size: 2.15rem; line-height: 1.1; }
+      h2 { margin: 0; color: #111827; font-size: 1.1rem; }
+      h3 { margin: 0 0 8px; color: #344256; font-size: .9rem; }
+      .eyebrow { margin: 0; color: #5b677a; font-size: .78rem; font-weight: 700; text-transform: uppercase; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .primary, .secondary, .danger { min-height: 40px; border: 1px solid transparent; border-radius: 8px; padding: 0 14px; font-weight: 700; }
+      .primary { background: #1864ab; color: white; }
+      .secondary { background: white; border-color: #ccd5e1; color: #263244; }
+      .danger { background: #fff5f5; border-color: #f3b5b5; color: #b42318; }
+      .panel, .metric { background: white; border: 1px solid #dbe2eb; border-radius: 8px; box-shadow: 0 10px 30px rgba(25, 42, 62, .06); }
+      .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+      .metric { padding: 18px; }
+      .metric span { display: block; color: #5b677a; font-weight: 700; }
+      .metric strong { display: block; margin-top: 8px; color: #111827; font-size: 2rem; }
+      .dashboard-grid, .content-grid { display: grid; gap: 18px; }
+      .dashboard-grid { grid-template-columns: 1fr 1fr; margin-bottom: 22px; }
+      .content-grid { grid-template-columns: 360px minmax(0, 1fr); align-items: start; }
+      .panel { padding: 18px; }
+      .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+      .skill-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 9px 0; border-bottom: 1px solid #edf1f5; }
+      .list, .filters { display: grid; gap: 10px; }
+      .recent, .entry-btn { width: 100%; border: 1px solid #e2e8f0; border-radius: 8px; background: white; color: inherit; padding: 12px; text-align: left; }
+      .recent:hover, .entry-btn:hover, .entry-btn.active { border-color: #8bb8e8; background: #f2f8ff; }
+      .recent span, .entry-btn span { display: block; color: #111827; font-weight: 800; }
+      small, .entry-btn em { display: block; margin-top: 5px; color: #637083; font-size: .84rem; font-style: normal; }
+      label { display: grid; gap: 6px; color: #39465a; font-weight: 700; }
+      input, select, textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; background: white; color: #17202a; padding: 10px 11px; }
+      textarea { resize: vertical; }
+      .detail-header, .resume-helper { display: flex; justify-content: space-between; gap: 18px; }
+      .detail-header { margin-bottom: 18px; }
+      .detail-header h2 { margin-top: 6px; font-size: 1.55rem; }
+      .meta, .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .pill { border-radius: 999px; background: #eef2f7; color: #344256; padding: 5px 10px; font-size: .82rem; font-weight: 700; }
+      .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .block { border: 1px solid #e6ebf2; border-radius: 8px; padding: 14px; }
+      .block p, .resume-helper p { margin: 0; color: #263244; line-height: 1.55; }
+      .resume-helper { align-items: center; margin-top: 16px; border: 1px solid #bbd8f6; border-radius: 8px; background: #f4f9ff; padding: 16px; }
+      .resume-helper p { margin-top: 8px; font-weight: 700; }
+      form { display: grid; gap: 14px; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .hidden { display: none; }
+      .empty { color: #657286; }
+
+      @media (max-width: 1050px) {
+        .app-header, .detail-header, .resume-helper { align-items: stretch; flex-direction: column; }
+        .content-grid, .dashboard-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 720px) {
+        .app-shell { padding: 18px; }
+        .metric-grid, .detail-grid, .form-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Local-first career evidence tracker</p>
+          <h1>IT Skill Log</h1>
+        </div>
+        <div class="button-row">
+          <button class="secondary" id="exportJson">Export JSON</button>
+          <button class="secondary" id="exportMarkdown">Export Markdown</button>
+          <button class="primary" id="addEntry">Add Entry</button>
+        </div>
+      </header>
+
+      <section id="dashboard"></section>
+
+      <main class="content-grid">
+        <aside class="panel">
+          <div class="panel-heading"><h2>Entries</h2><span id="entryCount"></span></div>
+          <div class="filters">
+            <label>Search <input id="search" type="search" placeholder="Keyword, tool, tag..." /></label>
+            <label>Skill area <select id="skillFilter"></select></label>
+            <label>Confidence <select id="confidenceFilter"></select></label>
+          </div>
+          <div class="list" id="entryList"></div>
+        </aside>
+        <section class="panel" id="mainPanel"></section>
+      </main>
+    </div>
+
+    <script>
+      const storageKey = "it-skill-log.entries.v1";
+      const skillAreas = [
+        "Microsoft 365 / Entra / Exchange",
+        "Active Directory / Windows Server",
+        "Endpoint Management / NinjaOne",
+        "Security / SentinelOne / Proofpoint",
+        "Networking / UniFi",
+        "Backup / Veeam / Proxmox",
+        "PowerShell / Automation",
+        "Printers / Hardware",
+        "Other",
+      ];
+      const confidenceLevels = ["Beginner", "Working", "Comfortable", "Strong"];
+      const today = new Date().toISOString().slice(0, 10);
+      const offsetDate = (days) => {
+        const date = new Date();
+        date.setDate(date.getDate() + days);
+        return date.toISOString().slice(0, 10);
+      };
+      const starterEntries = [
+        {
+          id: "sample-entra-mail-flow",
+          date: today,
+          title: "Reviewed Exchange mail flow issue",
+          skillArea: "Microsoft 365 / Entra / Exchange",
+          systemsTools: "Exchange admin center, Microsoft 365 admin center, message trace",
+          problemTopic: "User reported delayed outbound email delivery.",
+          whatIDid: "Checked message trace, verified delivery status, reviewed transport rule behavior, and documented the timeline for escalation.",
+          whatILearned: "Message trace is strongest when paired with user timestamps and rule context.",
+          resultOutcome: "Confirmed the message was delivered and gave the user a clear explanation.",
+          confidence: "Working",
+          tags: ["exchange", "mail-flow", "troubleshooting"],
+          resumeBullet: "Investigated Microsoft 365 mail flow delays using Exchange message trace and transport rule review, improving issue documentation and user communication.",
+          followUpItems: "Practice advanced message trace filters.",
+        },
+        {
+          id: "sample-ninja-patch",
+          date: offsetDate(-3),
+          title: "Audited endpoint patch status",
+          skillArea: "Endpoint Management / NinjaOne",
+          systemsTools: "NinjaOne, Windows Update, endpoint inventory",
+          problemTopic: "Several workstations appeared behind on Windows updates.",
+          whatIDid: "Reviewed device patch status, compared online/offline machines, and prepared a short remediation list.",
+          whatILearned: "Patch compliance reports need context from uptime and last check-in time.",
+          resultOutcome: "Created a cleaner list of machines needing attention.",
+          confidence: "Comfortable",
+          tags: ["ninjaone", "patching", "endpoints"],
+          resumeBullet: "Audited endpoint patch compliance in NinjaOne and identified remediation targets by comparing update status, device uptime, and check-in history.",
+          followUpItems: "Build a repeatable checklist for endpoint patch audit notes.",
+        },
+        {
+          id: "sample-powershell-users",
+          date: offsetDate(-9),
+          title: "Practiced PowerShell user lookup",
+          skillArea: "PowerShell / Automation",
+          systemsTools: "PowerShell, Active Directory module",
+          problemTopic: "Needed faster ways to verify user attributes during support tasks.",
+          whatIDid: "Tested commands for finding users, selecting useful properties, and formatting output.",
+          whatILearned: "Small PowerShell snippets reduce repetitive admin center clicking.",
+          resultOutcome: "Saved a reusable command pattern for account troubleshooting.",
+          confidence: "Beginner",
+          tags: ["powershell", "active-directory", "users"],
+          resumeBullet: "Used PowerShell to streamline Active Directory user attribute checks, reducing repetitive manual lookup during support workflows.",
+          followUpItems: "Learn safe filtering patterns and export results to CSV.",
+        },
+      ];
+
+      let entries = loadEntries();
+      let selectedId = entries[0]?.id || null;
+      let mode = "view";
+
+      function loadEntries() {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) {
+          localStorage.setItem(storageKey, JSON.stringify(starterEntries));
+          return starterEntries;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : starterEntries;
+        } catch {
+          return starterEntries;
+        }
+      }
+
+      function saveEntries() {
+        localStorage.setItem(storageKey, JSON.stringify(entries));
+      }
+
+      function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
+        }[char]));
+      }
+
+      function filteredEntries() {
+        const search = document.querySelector("#search").value.trim().toLowerCase();
+        const skill = document.querySelector("#skillFilter").value;
+        const confidence = document.querySelector("#confidenceFilter").value;
+        return entries
+          .filter((entry) => {
+            const haystack = Object.values({ ...entry, tags: entry.tags.join(" ") }).join(" ").toLowerCase();
+            return (!search || haystack.includes(search)) &&
+              (skill === "All" || entry.skillArea === skill) &&
+              (confidence === "All" || entry.confidence === confidence);
+          })
+          .sort((a, b) => b.date.localeCompare(a.date));
+      }
+
+      function render() {
+        renderDashboard();
+        renderFilters();
+        renderList();
+        mode === "form" ? renderForm() : renderDetail();
+      }
+
+      function renderFilters() {
+        const skillFilter = document.querySelector("#skillFilter");
+        const confidenceFilter = document.querySelector("#confidenceFilter");
+        if (!skillFilter.dataset.ready) {
+          skillFilter.innerHTML = `<option>All</option>${skillAreas.map((area) => `<option>${escapeHtml(area)}</option>`).join("")}`;
+          confidenceFilter.innerHTML = `<option>All</option>${confidenceLevels.map((level) => `<option>${level}</option>`).join("")}`;
+          skillFilter.dataset.ready = "true";
+        }
+      }
+
+      function renderDashboard() {
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        sevenDaysAgo.setHours(0, 0, 0, 0);
+        const recentSeven = entries.filter((entry) => new Date(`${entry.date}T00:00:00`) >= sevenDaysAgo).length;
+        const usedAreas = skillAreas.filter((area) => entries.some((entry) => entry.skillArea === area)).length;
+        const recent = [...entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+        document.querySelector("#dashboard").innerHTML = `
+          <div class="metric-grid">
+            <article class="metric"><span>Total Entries</span><strong>${entries.length}</strong></article>
+            <article class="metric"><span>Last 7 Days</span><strong>${recentSeven}</strong></article>
+            <article class="metric"><span>Skill Areas Used</span><strong>${usedAreas}</strong></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading"><h2>Count by Skill Area</h2></div>
+              ${skillAreas.map((area) => `<div class="skill-row"><span>${escapeHtml(area)}</span><strong>${entries.filter((entry) => entry.skillArea === area).length}</strong></div>`).join("")}
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><h2>Most Recent Entries</h2></div>
+              <div class="list">${recent.map((entry) => `<button class="recent" data-select="${entry.id}"><span>${escapeHtml(entry.title)}</span><small>${entry.date} · ${escapeHtml(entry.skillArea)}</small></button>`).join("")}</div>
+            </section>
+          </div>
+        `;
+      }
+
+      function renderList() {
+        const list = filteredEntries();
+        document.querySelector("#entryCount").textContent = list.length;
+        document.querySelector("#entryList").innerHTML = list.length
+          ? list.map((entry) => `<button class="entry-btn ${entry.id === selectedId ? "active" : ""}" data-select="${entry.id}"><span>${escapeHtml(entry.title)}</span><small>${entry.date}</small><em>${escapeHtml(entry.skillArea)}</em></button>`).join("")
+          : `<p class="empty">No entries match the current filters.</p>`;
+      }
+
+      function detailBlock(label, value) {
+        return `<article class="block"><h3>${label}</h3><p>${escapeHtml(value) || "Not recorded"}</p></article>`;
+      }
+
+      function renderDetail() {
+        const entry = entries.find((item) => item.id === selectedId);
+        if (!entry) {
+          document.querySelector("#mainPanel").innerHTML = `<h2>Select an entry</h2><p class="empty">Choose an entry or add a new one.</p>`;
+          return;
+        }
+        document.querySelector("#mainPanel").innerHTML = `
+          <div class="detail-header">
+            <div>
+              <p class="eyebrow">${entry.date}</p>
+              <h2>${escapeHtml(entry.title)}</h2>
+              <div class="meta"><span class="pill">${escapeHtml(entry.skillArea)}</span><span class="pill">${entry.confidence}</span></div>
+            </div>
+            <div class="button-row"><button class="secondary" id="editEntry">Edit</button><button class="danger" id="deleteEntry">Delete</button></div>
+          </div>
+          <div class="detail-grid">
+            ${detailBlock("Systems/tools involved", entry.systemsTools)}
+            ${detailBlock("Problem or topic", entry.problemTopic)}
+            ${detailBlock("What I did", entry.whatIDid)}
+            ${detailBlock("What I learned", entry.whatILearned)}
+            ${detailBlock("Result/outcome", entry.resultOutcome)}
+            ${detailBlock("Follow-up items", entry.followUpItems)}
+          </div>
+          <section class="resume-helper">
+            <div><p class="eyebrow">Resume Bullet Version</p><p>${escapeHtml(entry.resumeBullet) || "No resume bullet recorded yet."}</p><small>Strong bullets usually use action + tool/system + result.</small></div>
+            <button class="primary" id="copyBullet">Copy Resume Bullet</button>
+          </section>
+          <div class="tags">${entry.tags.length ? entry.tags.map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join("") : `<span class="pill">No tags</span>`}</div>
+        `;
+      }
+
+      function renderForm() {
+        const entry = entries.find((item) => item.id === selectedId);
+        const blank = {
+          date: today, title: "", skillArea: skillAreas[0], systemsTools: "", problemTopic: "", whatIDid: "",
+          whatILearned: "", resultOutcome: "", confidence: "Working", tags: [], resumeBullet: "", followUpItems: "",
+        };
+        const form = entry || blank;
+        document.querySelector("#mainPanel").innerHTML = `
+          <div class="panel-heading"><h2>${entry ? "Edit Learning Entry" : "Add Learning Entry"}</h2></div>
+          <form id="entryForm">
+            <div class="form-grid">
+              <label>Date <input name="date" type="date" required value="${form.date}" /></label>
+              <label>Title <input name="title" required value="${escapeHtml(form.title)}" /></label>
+              <label>Skill area <select name="skillArea">${skillAreas.map((area) => `<option ${area === form.skillArea ? "selected" : ""}>${escapeHtml(area)}</option>`).join("")}</select></label>
+              <label>Confidence <select name="confidence">${confidenceLevels.map((level) => `<option ${level === form.confidence ? "selected" : ""}>${level}</option>`).join("")}</select></label>
+            </div>
+            <label>Systems/tools involved <input name="systemsTools" value="${escapeHtml(form.systemsTools)}" /></label>
+            ${["problemTopic|Problem or topic", "whatIDid|What I did", "whatILearned|What I learned", "resultOutcome|Result/outcome", "resumeBullet|Resume bullet version", "followUpItems|Follow-up items"].map((item) => {
+              const [name, label] = item.split("|");
+              return `<label>${label} <textarea name="${name}" rows="4">${escapeHtml(form[name])}</textarea></label>`;
+            }).join("")}
+            <label>Tags <input name="tags" value="${escapeHtml((form.tags || []).join(", "))}" placeholder="exchange, troubleshooting, user-support" /></label>
+            <div class="button-row" style="justify-content:flex-end"><button class="secondary" type="button" id="cancelForm">Cancel</button><button class="primary" type="submit">Save Entry</button></div>
+          </form>
+        `;
+      }
+
+      function download(name, contents, type) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([contents], { type }));
+        link.download = name;
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }
+
+      function exportMarkdown() {
+        const sections = skillAreas.map((area) => {
+          const skillEntries = entries.filter((entry) => entry.skillArea === area).sort((a, b) => b.date.localeCompare(a.date));
+          if (!skillEntries.length) return "";
+          return `## ${area}\n\n${skillEntries.map((entry) => `### ${entry.title}\n\n- Date: ${entry.date}\n- Confidence: ${entry.confidence}\n- Systems/tools: ${entry.systemsTools || "Not recorded"}\n- Tags: ${entry.tags.join(", ") || "None"}\n\nProblem or topic:\n${entry.problemTopic || "Not recorded"}\n\nWhat I did:\n${entry.whatIDid || "Not recorded"}\n\nWhat I learned:\n${entry.whatILearned || "Not recorded"}\n\nResult/outcome:\n${entry.resultOutcome || "Not recorded"}\n\nResume bullet:\n${entry.resumeBullet || "Not recorded"}\n\nFollow-up items:\n${entry.followUpItems || "None"}\n`).join("\n")}`;
+        }).filter(Boolean).join("\n");
+        download(`it-skill-log-career-evidence-${today}.md`, `# IT Skill Log Career Evidence\n\nExported: ${new Date().toLocaleString()}\nTotal entries: ${entries.length}\n\n${sections || "No entries yet."}\n`, "text/markdown");
+      }
+
+      document.addEventListener("click", async (event) => {
+        const selectButton = event.target.closest("[data-select]");
+        if (selectButton) {
+          selectedId = selectButton.dataset.select;
+          mode = "view";
+          render();
+        }
+        if (event.target.id === "addEntry") {
+          selectedId = null;
+          mode = "form";
+          render();
+        }
+        if (event.target.id === "editEntry") {
+          mode = "form";
+          render();
+        }
+        if (event.target.id === "deleteEntry") {
+          const entry = entries.find((item) => item.id === selectedId);
+          if (entry && confirm(`Delete "${entry.title}"?`)) {
+            entries = entries.filter((item) => item.id !== selectedId);
+            selectedId = entries[0]?.id || null;
+            saveEntries();
+            render();
+          }
+        }
+        if (event.target.id === "copyBullet") {
+          const entry = entries.find((item) => item.id === selectedId);
+          if (entry?.resumeBullet) await navigator.clipboard.writeText(entry.resumeBullet);
+        }
+        if (event.target.id === "cancelForm") {
+          mode = "view";
+          selectedId = selectedId || entries[0]?.id || null;
+          render();
+        }
+        if (event.target.id === "exportJson") download(`it-skill-log-${today}.json`, JSON.stringify(entries, null, 2), "application/json");
+        if (event.target.id === "exportMarkdown") exportMarkdown();
+      });
+
+      document.addEventListener("submit", (event) => {
+        if (event.target.id !== "entryForm") return;
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(event.target).entries());
+        const saved = {
+          ...data,
+          id: selectedId || crypto.randomUUID(),
+          tags: String(data.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean),
+        };
+        entries = selectedId ? entries.map((entry) => entry.id === selectedId ? saved : entry) : [saved, ...entries];
+        selectedId = saved.id;
+        mode = "view";
+        saveEntries();
+        render();
+      });
+
+      document.querySelector("#search").addEventListener("input", render);
+      document.querySelector("#skillFilter").addEventListener("change", render);
+      document.querySelector("#confidenceFilter").addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>
