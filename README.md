@@ -16,10 +16,10 @@ These steps assume you are on Windows and have Node.js/npm installed.
 
 1. Open **PowerShell** or **Command Prompt**.
 
-2. Go to the project folder:
+2. Go to the project folder. For example, if you cloned the repo:
 
 ```powershell
-cd "C:\Users\HankSchultz\Documents\Codex\2026-06-12\i-want-to-build-a-small"
+cd it-skill-log
 ```
 
 3. Install dependencies. You usually only need to do this once:
